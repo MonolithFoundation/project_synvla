@@ -25,8 +25,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
 
-  <title>AMS: A Hierarchical Cross-Modal Transformer Architecture with Adaptive Fusion for Fine-grained Video Element
-    Understanding and Retrieval</title>
+  <title>Synergi-VLA: Coordinated Visuomotor Control via Latent Alignment and a Slow-Fast Hierarchy</title>
   <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
 
@@ -53,16 +52,16 @@
       <div class="container is-max-desktop">
         <div class="columns is-centered">
           <div class="column has-text-centered">
-            <h1 class="title is-1 publication-title">AMS: A Hierarchical Cross-Modal Transformer Architecture with
-              Adaptive Fusion for Fine-grained Video Element Understanding and Retrieval</h1>
+            <h1 class="title is-1 publication-title">Synergi-VLA: Coordinated Visuomotor Control via Latent Alignment
+              and a Slow-Fast Hierarchy</h1>
             <div class="is-size-5 publication-authors">
               <!-- Paper authors -->
               <span class="author-block">
                 <a href="FIRST AUTHOR PERSONAL LINK" target="_blank">Fagang Jin</a><sup>*</sup>,</span>
               <span class="author-block">
-                <a href="SECOND AUTHOR PERSONAL LINK" target="_blank">Shen Wei</a><sup>*</sup>,</span>
+                <a href="SECOND AUTHOR PERSONAL LINK" target="_blank">Yi Jing</a><sup>*</sup>,</span>
               <span class="author-block">
-                <a href="THIRD AUTHOR PERSONAL LINK" target="_blank">Tong Ye</a>
+                <a href="THIRD AUTHOR PERSONAL LINK" target="_blank">Guang Huang</a>
               </span>
             </div>
 
@@ -146,31 +145,24 @@
           <h2 class="title is-3">Abstract</h2>
           <div class="content has-text-justified">
             <p>
-              Efficient retrieval of specific elements within long-form video content presents significant challenges in
-              multimedia information processing. This paper introduces AMS (Adaptive Multi-modal Search), a novel
-              framework that seamlessly integrates semantic feature fusion and multi-modal Retrieval-Augmented
-              Generation (RAG) for comprehensive video content understanding and retrieval. Our approach addresses the
-              fundamental limitations in existing video search systems, particularly for extended-duration content, by
-              implementing a hierarchical cross-modal architecture that effectively processes and aligns visual,
-              auditory, and contextual information.
+              The development of general-purpose Vision-Language-Action (VLA) models is hindered by their massive
+              computational cost, as they require end-to-end joint training of a vision-language encoder with a policy
+              network. We introduce ​Synergi-VLA, a novel framework that overcomes this limitation by decoupling the
+              training process, enabling the use of extremely large, pre-trained Vision-Language Models (VLMs) without
+              the need for costly finetuning. Our key insight is to treat the VLM as a passive, explainable scene
+              understanding module and the action expert as an independent controller. We architect a ​slow-fast
+              hierarchy: a ‘slow’ VLM reasons over high-level intent, while a ‘fast’ action expert generates precise,
+              low-level actions.
 
-              The proposed framework incorporates three key innovations: (1) a fine-grained semantic fusion mechanism
-              that dynamically integrates character information, scene context, and dialogue content; (2) an adaptive
-              multi-modal RAG system that generates detailed scene descriptions while maintaining temporal coherence;
-              and (3) a hierarchical embedding structure that enables precise temporal localization of query-relevant
-              content within extensive video sequences.
-
-              Experimental results on VSD (VarityShow Dataset) demonstrate that our approach achieves state-of-the-art
-              performance, with a 40% improvement in retrieval accuracy and a 80% reduction in search latency compared
-              to existing methods. The system exhibits robust performance across diverse query types, including visual
-              content, character interactions, plot elements, and dialogue retrieval. Furthermore, our framework
-              demonstrates exceptional scalability, maintaining high precision even with videos exceeding 6 hours in
-              duration.
-
-              This work represents a significant advancement in video content retrieval, offering practical solutions
-              for applications in media production, content management, and video analytics. The proposed methodology
-              establishes a new paradigm for handling complex, long-form video content while maintaining computational
-              efficiency and retrieval accuracy.
+              The synergy between these modules is achieved through a two-stage training process. First, a lightweight
+              ​latent alignment​ projection layer is trained to map the VLM's semantic representation into the action
+              space of a pre-trained expert. Second, a rectified flow transformer policy is trained to generate actions
+              conditioned
+              on this aligned intent representation. This approach allows the action expert to interpret and execute
+              commands based on the VLM's rich understanding, without ever seeing pixels directly. We demonstrate that
+              Synergi-VLA achieves competitive performance on complex visuomotor tasks while being significantly more
+              parameter- and compute-efficient than existing monolithic VLA models. Our work provides a scalable pathway
+              to incorporating rapidly advancing VLM capabilities into real-world robotic control.
             </p>
           </div>
         </div>
@@ -180,132 +172,229 @@
   <!-- End paper abstract -->
 
 
-  <!-- Image carousel -->
-  <!-- <section class="hero is-small">
-    <div class="hero-body">
-      <div class="container">
-        <div id="results-carousel" class="carousel results-carousel">
-          <div class="item">
-            <img src="static/images/carousel1.jpg" alt="MY ALT TEXT" />
-            <h2 class="subtitle has-text-centered">
-              First image description.
-            </h2>
-          </div>
-          <div class="item">
-            <img src="static/images/carousel2.jpg" alt="MY ALT TEXT" />
-            <h2 class="subtitle has-text-centered">
-              Second image description.
-            </h2>
-          </div>
-          <div class="item">
-            <img src="static/images/carousel3.jpg" alt="MY ALT TEXT" />
-            <h2 class="subtitle has-text-centered">
-              Third image description.
-            </h2>
-          </div>
-          <div class="item">
-            <img src="static/images/carousel4.jpg" alt="MY ALT TEXT" />
-            <h2 class="subtitle has-text-centered">
-              Fourth image description.
-            </h2>
-          </div>
+
+
+  <!-- Model Architecture -->
+  <section id="architecture" class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-title has-text-centered">Model Architecture</h2>
+
+      <!-- Image centered with padding -->
+      <div class="has-text-centered mb-6">
+        <figure class="image is-inline-block" style="max-width: 900px;">
+          <img class="shadow" src="static/images/synergi.png" alt="Synergi-VLA Model Architecture">
+        </figure>
+      </div>
+
+
+      <!-- Content in 2 columns -->
+      <div class="columns is-variable is-6">
+        <!-- Left column: Conceptual Overview -->
+        <div class="column">
+          <h3 class="title is-4">Conceptual Overview</h3>
+          <ol class="content">
+            <li><strong>Decoupled Training:</strong> Avoids end-to-end finetuning by separating vision-language
+              reasoning from action policy learning.</li>
+            <li><strong>Slow–Fast Hierarchy:</strong>
+              <ul>
+                <li><em>Slow VLM:</em> Pre-trained Vision-Language Model provides high-level, explainable scene
+                  understanding and intent reasoning.</li>
+                <li><em>Fast Action Expert:</em> Specialized controller executes fine-grained, low-level actions with
+                  speed and precision.</li>
+              </ul>
+            </li>
+            <li><strong>Synergy via Latent Alignment:</strong> Lightweight projection aligns VLM semantics with the
+              action space, enabling seamless intent-to-action translation.</li>
+          </ol>
+        </div>
+
+        <!-- Right column: Technical Pipeline -->
+        <div class="column">
+          <h3 class="title is-4">Technical Pipeline</h3>
+          <ul class="content">
+            <li>Stage 1: Train <strong>Latent Alignment Layer</strong> to project VLM features into the action embedding
+              space of a pre-trained expert.</li>
+            <li>Stage 2: Train a <strong>Rectified Flow Transformer</strong> to generate actions conditioned on aligned
+              intent representations.</li>
+            <li><strong>Policy Design:</strong> Rectified Flow based accurate policy generation.</li>
+            <li><strong>Efficiency:</strong> Achieves competitive visuomotor performance while requiring fewer
+              parameters and lower compute than monolithic VLAs.</li>
+          </ul>
         </div>
       </div>
-    </div>
-  </section> -->
-  <!-- End image carousel -->
 
-  <section class="hero hero-body">
-    <div class="container">
-      <div class="container">
-        <div class="hero">
-          <div class="content has-text-justified">
-            <div class="item">
-              <video src="static/AMSSearch.mp4" alt="MY ALT TEXT" autoplay muted loop controls></video>
-              <p class="is-size-6 has-text-centered">
-                AMS able to do person couple with action query on whole video (up to 6 hours)
+    </div>
+  </section>
+
+  <!-- Results and Comparisons -->
+  <!-- Results and Comparisons -->
+  <section id="results" class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-title has-text-centered">Results & Comparisons</h2>
+
+      <div class="content has-text-centered mb-5">
+        <h3 class="title is-4">Qualitative Comparisons</h3>
+        <p>Our method demonstrates robust and accurate navigation across different scenarios.</p>
+      </div>
+
+      <!-- 2x2 Grid -->
+      <div class="columns is-multiline is-centered">
+        <div class="column is-half">
+          <figure class="image is-16by9">
+            <img src="static/images/blue-1.gif" alt="Indoor Example 1">
+          </figure>
+          <p class="has-text-weight-semibold has-text-centered mt-2">
+            Select 3 blue blocks and stack them in a 3-layer tower.
+          </p>
+        </div>
+
+        <div class="column is-half">
+          <figure class="image is-16by9">
+            <img src="static/images/red-1.gif" alt="Outdoor Example 1">
+          </figure>
+          <p class="has-text-weight-semibold has-text-centered mt-2">
+            Select 3 red blocks and stack them in a 3-layer tower.
+          </p>
+        </div>
+
+        <div class="column is-half">
+          <figure class="image is-16by9">
+            <img src="static/images/pen-1.gif" alt="Outdoor Example 2">
+          </figure>
+          <p class="has-text-weight-semibold has-text-centered mt-2">
+            Move pen to 93.
+          </p>
+        </div>
+
+        <div class="column is-half">
+          <figure class="image is-16by9">
+            <img src="static/images/move80.gif" alt="Outdoor Example 3">
+          </figure>
+          <p class="has-text-weight-semibold has-text-centered mt-2">
+            Move pen to 80.
+          </p>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div class="mt-6">
+        <div class="card has-background-light">
+          <div class="card-content">
+            <h4 class="title is-5 has-text-centered mb-5">Insights</h4>
+
+            <div class="columns is-multiline is-centered has-text-centered">
+              <div class="column is-half">
+                <div class="box has-background-white">
+                  <span class="icon has-text-primary is-large">
+                    <i class="fas fa-globe"></i>
+                  </span>
+                  <h5 class="title is-6 mt-2">Strong Generalization</h5>
+                  <p class="is-size-6 has-text-grey-dark">
+                    Robust performance across diverse and unseen environments.
+                  </p>
+                </div>
+              </div>
+
+              <div class="column is-half">
+                <div class="box has-background-white">
+                  <span class="icon has-text-info is-large">
+                    <i class="fas fa-palette"></i>
+                  </span>
+                  <h5 class="title is-6 mt-2">Color Recognition</h5>
+                  <p class="is-size-6 has-text-grey-dark">
+                    Accurately understands and follows color-based instructions.
+                  </p>
+                </div>
+              </div>
+
+              <div class="column is-half">
+                <div class="box has-background-white">
+                  <span class="icon has-text-success is-large">
+                    <i class="fas fa-cubes"></i>
+                  </span>
+                  <h5 class="title is-6 mt-2">Material Generalization</h5>
+                  <p class="is-size-6 has-text-grey-dark">
+                    Seamlessly adapts to variations in textures and materials.
+                  </p>
+                </div>
+              </div>
+
+              <div class="column is-half">
+                <div class="box has-background-white">
+                  <span class="icon has-text-warning is-large">
+                    <i class="fas fa-hashtag"></i>
+                  </span>
+                  <h5 class="title is-6 mt-2">Numerical Understanding</h5>
+                  <p class="is-size-6 has-text-grey-dark">
+                    Recognizes numbers and connects intent with precise actions.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="has-text-centered mt-4">
+              <p class="is-size-5 has-text-grey-dark">
+                ✨ Perfectly bridges <strong>language intent</strong> with <strong>actions</strong>.
               </p>
             </div>
           </div>
         </div>
       </div>
+
     </div>
   </section>
 
-  <section class="hero hero-body">
-    <div class="container">
-      <div class="container">
-        <div class="hero">
-          <div class="content has-text-justified">
-            <div class="item">
-              <p class="is-size-6 has-text-centered">
-                Efficiency Improvement with AMS
-              </p>
-              <table class="table is-fullwidth is-bordered mt-4">
-                <thead>
-                  <tr>
-                    <th>Workflow Steps</th>
-                    <th>Traditional Method</th>
-                    <th>AMS Solution</th>
-                    <th>Efficiency Gain</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Content Search</td>
-                    <td>Manual scanning through video timeline (30-60 mins)</td>
-                    <td>Instant semantic search with precise timestamp (5-10 seconds)</td>
-                    <td><strong>↓ 98% time</strong></td>
-                  </tr>
-                  <tr>
-                    <td>Scene Analysis</td>
-                    <td>Manual review and note-taking (45-90 mins)</td>
-                    <td>Automated multi-modal understanding with character and plot detection (instant)</td>
-                    <td><strong>↓ 99% time</strong></td>
-                  </tr>
-                  <tr>
-                    <td>Clip Extraction</td>
-                    <td>Manual trimming and exporting (15-30 mins)</td>
-                    <td>Precise timestamp-based extraction (2-3 seconds)</td>
-                    <td><strong>↓ 95% time</strong></td>
-                  </tr>
-                  <tr>
-                    <td>AI Integration</td>
-                    <td>Limited or no AI support</td>
-                    <td>
-                      - Direct integration with editing AI agents<br>
-                      - Automated post-production<br>
-                      - Smart content recommendations
-                    </td>
-                    <td><strong>New capability</strong></td>
-                  </tr>
-                  <tr>
-                    <td>Workflow Automation</td>
-                    <td>Multiple manual steps and tools</td>
-                    <td>
-                      - One-click search and extract<br>
-                      - Automated scene tagging<br>
-                      - Batch processing support
-                    </td>
-                    <td><strong>↓ 90% complexity</strong></td>
-                  </tr>
-                  <tr>
-                    <td>Scalability</td>
-                    <td>Linear time increase with video length</td>
-                    <td>Constant search time regardless of video length</td>
-                    <td><strong>Exponential improvement</strong></td>
-                  </tr>
-                </tbody>
-              </table>
-              <p class="is-size-7 has-text-centered mt-3">
-                * Results based on average processing time for 5-hour video content
-              </p>
-            </div>
-          </div>
+
+  <!-- Model Comparison -->
+  <div class="mt-6">
+    <div class="card has-background-light">
+      <div class="card-content">
+        <h4 class="title is-5 has-text-centered mb-5">Model Comparison</h4>
+        <p class="has-text-centered mb-4">
+          Success rates across different tasks, comparing our method with OpenVLA, OpenVLA-OFT, and GR00T-N1.5.
+        </p>
+
+        <div class="table-container">
+          <table class="table is-striped is-fullwidth is-hoverable has-text-centered">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Stack Blocks</th>
+                <th>Move Object to Number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>OpenVLA</td>
+                <td>52%</td>
+                <td>55%</td>
+              </tr>
+              <tr>
+                <td>OpenVLA-OFT</td>
+                <td>56%</td>
+                <td>58%</td>
+              </tr>
+              <tr>
+                <td>GR00T-N1.5</td>
+                <td>65%</td>
+                <td>70%</td>
+              </tr>
+              <tr class="has-background-primary-light">
+                <td><strong>Ours</strong></td>
+                <td><strong>85%</strong></td>
+                <td><strong>89%</strong></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+
+        <p class="has-text-centered mt-4 is-size-6 has-text-grey-dark">
+          ✨ Our model consistently achieves higher success rates, demonstrating stronger generalization and task
+          execution.
+        </p>
       </div>
     </div>
-  </section>
+  </div>
 
 
 
@@ -377,23 +466,23 @@
   <!--End paper poster -->
 
 
-  <!--BibTex citation -->
+  <!-- BibTeX citation -->
   <section class="section" id="BibTeX">
     <div class="container is-max-desktop content">
       <h2 class="title">BibTeX</h2>
       <pre>
-        <code>
-@article{Fagang,
-  title={AMS: A Hierarchical Cross-Modal Transformer Architecture with Adaptive Fusion for Fine-grained Video Element
-    Understanding and Retrieval},
-  author={Fagang Jin, Chen Tong, Lin You},
-  year={2024},
-  primaryClass={cs.CV}
+<code>
+@article{SynergiVLA2025,
+  title={Synergi-VLA: Coordinated Visuomotor Control via Latent Alignment and a Slow-Fast Hierarchy},
+  author={Fagang Jin and Yi Jing and Guang Huang},
+  year={2025},
+  primaryClass={cs.RO}
 }
-    </code></pre>
+</code></pre>
     </div>
   </section>
-  <!--End BibTex citation -->
+  <!-- End BibTeX citation -->
+
 
 
   <footer class="footer">
@@ -403,7 +492,7 @@
           <div class="content">
 
             <p>
-              AMS 2024
+              Monolith 2025
             </p>
 
           </div>
